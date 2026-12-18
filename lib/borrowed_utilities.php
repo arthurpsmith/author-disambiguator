@@ -503,6 +503,7 @@ class WikidataItemList {
 				$ch[$key] = curl_init($value);
 		//		curl_setopt($ch[$key], CURLOPT_NOBODY, true);
 		//		curl_setopt($ch[$key], CURLOPT_HEADER, true);
+				curl_setopt($ch[$key], CURLOPT_USERAGENT, ini_get('user_agent'));
 				curl_setopt($ch[$key], CURLOPT_RETURNTRANSFER, true);
 				curl_setopt($ch[$key], CURLOPT_SSL_VERIFYPEER, false);
 				curl_setopt($ch[$key], CURLOPT_SSL_VERIFYHOST, false);
