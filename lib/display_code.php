@@ -120,7 +120,7 @@ function edit_groups_string ( $batch_id = '' ) {
     if ($batch_id == '') {
 	$batch_id = generate_batch_id();
     }
-    return "([[:toollabs:editgroups/b/AD/$batch_id|details]])";
+    return "([[:toollabs:editgroups/b/AD/$batch_id/|details]])";
 }
 
 function disambig_header ($use_oauth_menu) {
