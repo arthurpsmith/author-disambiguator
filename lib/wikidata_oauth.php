@@ -53,17 +53,36 @@ class WD_OAuth {
 		}
 	}
 
+	function current_maxlag () { // Try to auto-detect lag
+		$lag = NULL;
+                $post_fields = ['action' => 'purge',
+			'titles' => 'Wikidata%3ASandbox',
+			'format' => 'json',
+			'maxlag' => '-1',
+			];
+		$ch = curl_init();
+		curl_setopt( $ch, CURLOPT_POST, true );
+		curl_setopt( $ch, CURLOPT_URL, $this->apiUrl );
+		curl_setopt( $ch, CURLOPT_POSTFIELDS, $post_fields );
+		curl_setopt( $ch, CURLOPT_USERAGENT, $this->gUserAgent );
+		curl_setopt( $ch, CURLOPT_RETURNTRANSFER, 1 );
+		$t = curl_exec( $ch );
+		if ( $t != false ) {
+			$j = @json_decode ( $t ) ;
+			if ( isset($j->error->lag) ) {
+				$lag = $j->error->lag ;
+			}
+		}
+		curl_close( $ch );
+		return $lag;
+	}
+
 	function sleepAfterEdit ( $type ) {
-		if ( $this->auto_detect_lag ) { // Try to auto-detect lag
-			$url = $this->apiUrl . '?action=query&meta=siteinfo&format=json&maxlag=-1' ;
-			$t = @file_get_contents ( $url ) ;
-			if ( $t !== false ) {
-				$j = @json_decode ( $t ) ;
-				if ( isset($j->error->lag) ) {
-					$lag = $j->error->lag ;
-					if ( $lag > 1 ) sleep ( $lag * 3 ) ;
-					return ;
-				}
+		if ( $this->auto_detect_lag ) {
+			$lag = $this->current_maxlag();
+			if ( $lag != NULL ) {
+				if ( $lag > 1 ) sleep ( $lag * 3 ) ;
+				return ;
 			}
 		}
 
