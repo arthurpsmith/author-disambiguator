@@ -148,9 +148,13 @@ function disambig_header ($use_oauth_menu) {
 function oauth_user_header($oauth, $use_scholarly_subgraph) {
 	$username = $oauth->userinfo->name;
 	$subgraph_name = $use_scholarly_subgraph ? "Scholarly" : "Main";
+ 	$maxlag = $oauth->current_maxlag();
 	print "Wikimedia user account: $username" ;
 	print " <span style='font-size:small'>(<a href='logout_oauth.php'>log out</a>)</a>";
 	print " <span style='font-size:small'>using $subgraph_name subgraph - <a href='set_preferences.php'>change</a></a>";
+	if ($maxlag > 5) {
+		print "<div style='color:red'>Current maxlag is $maxlag; updates will be delayed until maxlag drops below 5</div>";
+	}
 }
 
 function author_data_rows($author_qids, $wil, $use_scholarly_subgraph) {
